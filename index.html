@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday!</title>
+<style>
+  :root {
+    --pink: #ff4f9a;
+    --purple: #7b4dff;
+    --yellow: #ffc933;
+    --blue: #2ec4ff;
+    --dark: #2b1b4d;
+    --light: #fff8fd;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--dark);
+    background: var(--light);
+    overflow-x: hidden;
+  }
+  canvas#confetti {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 999;
+  }
+
+  /* ---------- HERO ---------- */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 2rem 1rem;
+    background: linear-gradient(135deg, var(--purple), var(--pink) 60%, var(--yellow));
+    color: #fff; position: relative; overflow: hidden;
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 8vw, 5rem);
+    text-shadow: 0 4px 18px rgba(0,0,0,.25);
+    animation: pop 1s ease both;
+  }
+  .hero h1 span { color: var(--yellow); }
+  .hero p.sub { font-size: clamp(1rem, 3vw, 1.5rem); margin: 1rem 0 2rem; opacity: .95; }
+  .age {
+    width: 130px; height: 130px; border-radius: 50%;
+    background: #fff; color: var(--pink);
+    display: grid; place-items: center;
+    font-size: 3.5rem; font-weight: 800;
+    box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    margin-bottom: 1.5rem; animation: bounce 2s infinite;
+  }
+  .btn {
+    background: #fff; color: var(--purple);
+    border: none; padding: .9rem 2rem; font-size: 1.1rem; font-weight: 700;
+    border-radius: 50px; cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0,0,0,.2);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .btn:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 10px 26px rgba(0,0,0,.3); }
+
+  .balloon {
+    position: absolute; bottom: -150px;
+    width: 60px; height: 76px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    opacity: .85; animation: floatUp linear infinite;
+  }
+  .balloon::after {
+    content: ''; position: absolute; left: 50%; top: 100%;
+    width: 2px; height: 60px; background: rgba(255,255,255,.7);
+  }
+
+  /* ---------- SECTIONS ---------- */
+  section { padding: 5rem 1.2rem; max-width: 1000px; margin: 0 auto; text-align: center; }
+  section h2 { font-size: clamp(1.8rem, 5vw, 2.8rem); margin-bottom: 1.5rem; color: var(--purple); }
+
+  .message-card {
+    background: #fff; border-radius: 24px; padding: 2.5rem 2rem;
+    box-shadow: 0 12px 40px rgba(123,77,255,.15);
+    font-size: 1.2rem; line-height: 1.8;
+    border-top: 6px solid var(--pink);
+  }
+
+  /* ---------- CAKE ---------- */
+  .cake-wrap { display: flex; flex-direction: column; align-items: center; }
+  .cake { position: relative; width: 240px; margin-top: 60px; cursor: pointer; }
+  .layer { height: 55px; border-radius: 12px; position: relative; }
+  .layer.top { background: var(--pink); width: 160px; margin: 0 auto; }
+  .layer.mid { background: var(--purple); width: 200px; margin: 0 auto; }
+  .layer.bot { background: var(--blue); width: 240px; }
+  .layer::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 16px;
+    background: #fff; border-radius: 12px 12px 30px 30px / 12px 12px 16px 16px; opacity: .85;
+  }
+  .candles { position: absolute; top: -52px; left: 50%; transform: translateX(-50%); display: flex; gap: 22px; }
+  .candle { width: 10px; height: 38px; background: var(--yellow); border-radius: 3px; position: relative; }
+  .flame {
+    position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+    width: 14px; height: 22px; background: radial-gradient(circle at 50% 70%, #fff7a8, #ff9d00 70%);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    animation: flicker .3s infinite alternate;
+    transition: opacity .4s, transform .4s;
+  }
+  .cake.blown .flame { opacity: 0; transform: translateX(-50%) scale(.2); }
+  .hint { margin-top: 1.2rem; font-size: 1rem; color: #7a6a99; }
+
+  /* ---------- GALLERY ---------- */
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+  .gallery .item {
+    aspect-ratio: 1; border-radius: 18px; overflow: hidden;
+    display: grid; place-items: center; font-size: 3rem; color: #fff;
+    box-shadow: 0 8px 22px rgba(0,0,0,.12);
+    transition: transform .3s;
+    background-size: cover; background-position: center;
+  }
+  .gallery .item:hover { transform: scale(1.05) rotate(-1deg); }
+
+  /* ---------- WISHES ---------- */
+  .wish-form { display: flex; flex-direction: column; gap: .8rem; max-width: 520px; margin: 0 auto 2rem; }
+  .wish-form input, .wish-form textarea {
+    padding: .9rem 1rem; border-radius: 14px; border: 2px solid #e6d9ff;
+    font-size: 1rem; font-family: inherit; outline: none;
+  }
+  .wish-form input:focus, .wish-form textarea:focus { border-color: var(--purple); }
+  .wish-form .btn { background: var(--pink); color: #fff; align-self: center; }
+  .wishes { display: grid; gap: 1rem; text-align: left; }
+  .wish {
+    background: #fff; padding: 1rem 1.3rem; border-radius: 16px;
+    border-left: 5px solid var(--yellow);
+    box-shadow: 0 6px 18px rgba(0,0,0,.08);
+    animation: pop .5s ease both;
+  }
+  .wish strong { color: var(--purple); display: block; margin-bottom: .2rem; }
+
+  footer { background: var(--dark); color: #fff; text-align: center; padding: 2rem 1rem; }
+
+  /* ---------- ANIMATIONS ---------- */
+  @keyframes floatUp { to { transform: translateY(-130vh) rotate(10deg); } }
+  @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+  @keyframes pop { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes flicker { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.12, .92); } }
+  .reveal { opacity: 0; transform: translateY(40px); transition: all .8s ease; }
+  .reveal.show { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<canvas id="confetti"></canvas>
+
+<!-- HERO -->
+<header class="hero" id="hero">
+  <div class="age" id="age">21</div>
+  <h1>Happy Birthday,<br><span id="name">Friend</span>! 🎉</h1>
+  <p class="sub" id="date"></p>
+  <button class="btn" id="celebrate">🎈 Let's Celebrate!</button>
+</header>
+
+<!-- MESSAGE -->
+<section class="reveal">
+  <h2>A Special Message 💌</h2>
+  <div class="message-card" id="message"></div>
+</section>
+
+<!-- CAKE -->
+<section class="reveal">
+  <h2>Make a Wish 🎂</h2>
+  <div class="cake-wrap">
+    <div class="cake" id="cake">
+      <div class="candles">
+        <div class="candle"><div class="flame"></div></div>
+        <div class="candle"><div class="flame"></div></div>
+        <div class="candle"><div class="flame"></div></div>
+      </div>
+      <div class="layer top"></div>
+      <div class="layer mid"></div>
+      <div class="layer bot"></div>
+    </div>
+    <p class="hint" id="hint">Click the cake to blow out the candles!</p>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="reveal">
+  <h2>Memories 📸</h2>
+  <div class="gallery" id="gallery"></div>
+</section>
+
+<!-- WISHES -->
+<section class="reveal">
+  <h2>Birthday Wishes 💖</h2>
+  <form class="wish-form" id="wishForm">
+    <input type="text" id="wishName" placeholder="Your name" required maxlength="40">
+    <textarea id="wishText" rows="3" placeholder="Write your birthday wish..." required maxlength="300"></textarea>
+    <button class="btn" type="submit">Send Wish ✨</button>
+  </form>
+  <div class="wishes" id="wishes"></div>
+</section>
+
+<footer>Made with ❤️ for <span id="footName"></span></footer>
+
+<script>
+/* =====================================================
+   ✏️  EDIT THIS SECTION TO CUSTOMISE THE WEBSITE
+   ===================================================== */
+const CONFIG = {
+  name: "name",
+  age: 10,
+  birthdayText: "birthdate",
+  message:
+    "Wishing you a day filled with love, laughter and all the things that make you happy. " +
+    "May this new year of your life bring you success, good health and endless joy. " +
+    "Thank you for being such an amazing person. Enjoy every moment! 🥳",
+  // Add your photo URLs (or file names like "photo1.jpg"). Leave empty to show colourful placeholders.
+  photos: [
+    // "photo1.jpg", "photo2.jpg", "photo3.jpg"
+  ]
+};
+
+/* ---------- Fill in content ---------- */
+document.getElementById('name').textContent = CONFIG.name;
+document.getElementById('age').textContent = CONFIG.age;
+document.getElementById('date').textContent = CONFIG.birthdayText;
+document.getElementById('message').textContent = CONFIG.message;
+document.getElementById('footName').textContent = CONFIG.name;
+document.title = "Happy Birthday " + CONFIG.name + "!";
+
+/* ---------- Balloons ---------- */
+const hero = document.getElementById('hero');
+const colors = ['#ff4f9a', '#ffc933', '#2ec4ff', '#7b4dff', '#4cd964', '#ff7a45'];
+for (let i = 0; i < 14; i++) {
+  const b = document.createElement('div');
+  b.className = 'balloon';
+  b.style.left = Math.random() * 95 + '%';
+  b.style.background = colors[i % colors.length];
+  b.style.animationDuration = 8 + Math.random() * 8 + 's';
+  b.style.animationDelay = Math.random() * 8 + 's';
+  hero.appendChild(b);
+}
+
+/* ---------- Confetti ---------- */
+const canvas = document.getElementById('confetti');
+const ctx = canvas.getContext('2d');
+let pieces = [], running = false;
+function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+addEventListener('resize', resize); resize();
+
+function burst(count = 160) {
+  for (let i = 0; i < count; i++) {
+    pieces.push({
+      x: canvas.width / 2, y: canvas.height / 3,
+      vx: (Math.random() - .5) * 16, vy: Math.random() * -14 - 2,
+      size: 6 + Math.random() * 6,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      rot: Math.random() * 360, vr: (Math.random() - .5) * 20,
+      life: 220 + Math.random() * 80
+    });
+  }
+  if (!running) { running = true; requestAnimationFrame(tick); }
+}
+function tick() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  pieces.forEach(p => {
+    p.vy += 0.25; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life--;
+    ctx.save();
+    ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180);
+    ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * .6);
+    ctx.restore();
+  });
+  pieces = pieces.filter(p => p.life > 0 && p.y < canvas.height + 20);
+  if (pieces.length) requestAnimationFrame(tick);
+  else { running = false; ctx.clearRect(0, 0, canvas.width, canvas.height); }
+}
+document.getElementById('celebrate').addEventListener('click', () => {
+  burst(220);
+  document.querySelector('.reveal').scrollIntoView({ behavior: 'smooth' });
+});
+setTimeout(() => burst(120), 600);
+
+/* ---------- Cake ---------- */
+const cake = document.getElementById('cake');
+cake.addEventListener('click', () => {
+  const blown = cake.classList.toggle('blown');
+  document.getElementById('hint').textContent = blown
+    ? "🎉 Wish granted! Click again to relight the candles."
+    : "Click the cake to blow out the candles!";
+  if (blown) burst(200);
+});
+
+/* ---------- Gallery ---------- */
+const gallery = document.getElementById('gallery');
+const gradients = [
+  'linear-gradient(135deg,#ff4f9a,#ffc933)',
+  'linear-gradient(135deg,#7b4dff,#2ec4ff)',
+  'linear-gradient(135deg,#ff7a45,#ff4f9a)',
+  'linear-gradient(135deg,#2ec4ff,#4cd964)'
+];
+const emojis = ['🎁', '🎈', '🍰', '🥳'];
+if (CONFIG.photos.length) {
+  CONFIG.photos.forEach(src => {
+    const d = document.createElement('div');
+    d.className = 'item';
+    d.style.backgroundImage = `url("${src}")`;
+    gallery.appendChild(d);
+  });
+} else {
+  gradients.forEach((g, i) => {
+    const d = document.createElement('div');
+    d.className = 'item';
+    d.style.background = g;
+    d.textContent = emojis[i];
+    gallery.appendChild(d);
+  });
+}
+
+/* ---------- Wishes (saved in this browser only) ---------- */
+const wishesBox = document.getElementById('wishes');
+let saved = [];
+try { saved = JSON.parse(localStorage.getItem('bdayWishes') || '[]'); } catch (e) {}
+function addWish(w, animate = true) {
+  const d = document.createElement('div');
+  d.className = 'wish';
+  if (!animate) d.style.animation = 'none';
+  const s = document.createElement('strong'); s.textContent = w.name;
+  const p = document.createElement('span'); p.textContent = w.text;
+  d.append(s, p);
+  wishesBox.prepend(d);
+}
+saved.forEach(w => addWish(w, false));
+document.getElementById('wishForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const w = {
+    name: document.getElementById('wishName').value.trim(),
+    text: document.getElementById('wishText').value.trim()
+  };
+  if (!w.name || !w.text) return;
+  addWish(w);
+  saved.push(w);
+  try { localStorage.setItem('bdayWishes', JSON.stringify(saved)); } catch (e) {}
+  e.target.reset();
+  burst(80);
+});
+
+/* ---------- Scroll reveal ---------- */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(en => { if (en.isIntersecting) en.target.classList.add('show'); });
+}, { threshold: .15 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
